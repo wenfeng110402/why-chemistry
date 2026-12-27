@@ -8,6 +8,11 @@
         <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
         <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
         <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+        <style>
+            @keyframes gather { from { opacity: .35; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+            .reaction-flow { animation: gather .55s ease-out both; }
+            @media (prefers-reduced-motion: reduce) { .reaction-flow { animation: none; } }
+        </style>
     </head>
     <body class="bg-gray-100 p-8 font-sans">
         <div id="root"></div>
@@ -22,22 +27,41 @@
                 { id: 'Cl', name: 'Chlorine' },];
             
             const reactions = [
-                { id: 1, reactants: ['H', 'O'], products: ['H2O'], description: 'Hydrogen reacts with Oxygen to form Water.' },
-                { id: 2, reactants: ['Na', 'Cl'], products: ['NaCl'], description: 'Sodium reacts with Chlorine to form Salt.' },
+                {
+                    reactants: ['H', 'O'],
+                    formula: '2H₂ + O₂ → 2H₂O',
+                    moleculesBefore: ['2 hydrogen molecules (H₂)', '1 oxygen molecule (O₂)'],
+                    moleculesAfter: ['2 water molecules (H₂O)'],
+                    summary: 'Hydrogen and oxygen atoms rearrange to make water.',
+                    why: 'Each oxygen atom shares electrons with two hydrogen atoms, forming stable O–H covalent bonds. The atoms are rearranged—not created or destroyed.',
+                    bondType: 'Covalent bonds · electrons are shared',
+                },
+                {
+                    reactants: ['Na', 'Cl'],
+                    formula: '2Na + Cl₂ → 2NaCl',
+                    moleculesBefore: ['2 sodium atoms (Na)', '1 chlorine molecule (Cl₂)'],
+                    moleculesAfter: ['2 sodium chloride units (NaCl)'],
+                    summary: 'Sodium and chlorine form sodium chloride (table salt).',
+                    why: 'Each sodium atom transfers one outer electron to chlorine. The resulting Na⁺ and Cl⁻ ions have opposite charges and attract. Real salt forms a repeating crystal lattice.',
+                    bondType: 'Ionic bonding · electrons are transferred',
+                },
             ];
 
             function lookupReaction(a, b) {
                 if (a === b) {
                     return {
+                        reactants: [a, b],
                         formula: `${a} + ${b}`,
-                        summary: 'Same element selected—pick two different atoms to test a pairing.',
+                        summary: 'Choose two different elements to explore a reaction in this chapter.',
                     };
                 }
-                return reactions[`${a}+${b}`] || reactions[`${b}+${a}`] || {
+                return reactions.find(reaction =>
+                    reaction.reactants.includes(a) && reaction.reactants.includes(b)
+                ) || {
+                    reactants: [a, b],
                     formula: `${a} + ${b}`,
-                    summary: 'No reaction occurs between these two atoms.',
+                    summary: 'This pair is not covered in Chapter One. Try hydrogen + oxygen or sodium + chlorine.',
                 };
-
             }
 
             function App() {
@@ -63,7 +87,8 @@
                 return (
                     <div className="max-w-3xl mx-auto bg-white p-6 rounded shadow">
                         <h1 className="text-2xl font-bold mb-4">Why Chemistry?</h1>
-                        <p className="mb-4">Select two atoms to see if they react!</p>
+                        <h2 className="text-lg font-semibold mb-2">Chapter One: Simple Reaction</h2>
+                        <p className="mb-4">Choose two elements to explore a balanced reaction and why it happens.</p>
                         <div className="grid grid-cols-2 gap-4 mb-4">
                             {ATOMS.map(atom => (
                                 <button
@@ -76,10 +101,19 @@
                             ))}
                         </div>
                         {reactionResult && (
-                            <div className="mt-4 p-4 border rounded bg-gray-50">
-                                <h2 className="font-semibold">Reaction Result:</h2>
-                                <p><strong>Formula:</strong> {reactionResult.formula}</p>
-                                <p><strong>Summary:</strong> {reactionResult.summary}</p>
+                            <div key={reactionResult.formula} className="reaction-flow mt-4 p-4 border rounded bg-gray-50">
+                                <h2 className="font-semibold">What happens?</h2>
+                                <p className="mt-2 text-lg"><strong>{reactionResult.formula}</strong></p>
+                                <p><strong>Reaction:</strong> {reactionResult.summary}</p>
+                                {reactionResult.moleculesBefore && (
+                                    <>
+                                        <p className="mt-3 text-sm text-gray-600">
+                                            {reactionResult.moleculesBefore.join(' + ')} <span aria-hidden="true">→</span> {reactionResult.moleculesAfter.join(' + ')}
+                                        </p>
+                                        <p className="mt-2"><strong>{reactionResult.bondType}</strong></p>
+                                        <p className="mt-1">{reactionResult.why}</p>
+                                    </>
+                                )}
                             </div>
                         )}
                         {selectedAtoms.length === 2 && (
