@@ -12,9 +12,25 @@
             @keyframes gather { from { opacity: .35; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
             .reaction-flow { animation: gather .55s ease-out both; }
             @media (prefers-reduced-motion: reduce) { .reaction-flow { animation: none; } }
+            .page-background { min-height: 100vh; padding: clamp(20px, 6vw, 64px); color: #f4f3e9; background: radial-gradient(ellipse at 80% 0%, #d3f36b12, transparent 34rem), #101b19; }
+            .page-shell { max-width: 800px; margin: 0 auto; }
+            .intro { margin-bottom: 28px; }
+            .intro h1 { margin: 0; font-size: clamp(42px, 8vw, 68px); font-weight: 750; letter-spacing: -.06em; line-height: 1; }
+            .chapter-kicker { margin: 10px 0 22px; color: #d3f36b; font-size: 12px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+            .hero-line { margin: 0; font-size: clamp(27px, 5vw, 42px); font-weight: 650; letter-spacing: -.04em; line-height: 1.12; }
+            .hero-line span { color: #d3f36b; }
+            .intro-copy { max-width: 580px; margin: 14px 0 0; color: #aab6ad; }
+            .lesson-card { padding: clamp(18px, 4vw, 28px); border: 1px solid #34463f; border-radius: 18px; background: #172522; box-shadow: 0 24px 70px #0003; }
+            .selection-label { margin: 0 0 12px; color: #aab6ad; font-size: 13px; }
+            .atom-choice { border: 1px solid #34463f; border-radius: 12px; background: #1d302b; color: #f4f3e9; font-weight: 650; transition: border-color .2s, transform .2s; }
+            .atom-choice:hover { transform: translateY(-2px); border-color: #71804d; }
+            .atom-choice.is-selected { border-color: #d3f36b; background: #314234; }
+            .reaction-result { border-color: #50614c; background: #1d302b; color: #f4f3e9; }
+            .reaction-detail { color: #aab6ad; }
+            @media (max-width: 520px) { .page-background { padding: 20px 14px; } }
         </style>
     </head>
-    <body class="bg-gray-100 p-8 font-sans">
+    <body class="font-sans page-background">
         <div id="root"></div>
 
         <script type="text/babel">
@@ -85,45 +101,52 @@
                 };
 
                 return (
-                    <div className="max-w-3xl mx-auto bg-white p-6 rounded shadow">
-                        <h1 className="text-2xl font-bold mb-4">Why Chemistry?</h1>
-                        <h2 className="text-lg font-semibold mb-2">Chapter One: Simple Reaction</h2>
-                        <p className="mb-4">Choose two elements to explore a balanced reaction and why it happens.</p>
-                        <div className="grid grid-cols-2 gap-4 mb-4">
-                            {ATOMS.map(atom => (
-                                <button
-                                    key={atom.id}
-                                    onClick={() => handleAtomClick(atom.id)}
-                                    className={`p-4 border rounded ${selectedAtoms.includes(atom.id) ? 'bg-blue-200' : 'bg-gray-100'}`}
-                                >
-                                    {atom.name} ({atom.id})
-                                </button>
-                            ))}
-                        </div>
-                        {reactionResult && (
-                            <div key={reactionResult.formula} className="reaction-flow mt-4 p-4 border rounded bg-gray-50">
-                                <h2 className="font-semibold">What happens?</h2>
-                                <p className="mt-2 text-lg"><strong>{reactionResult.formula}</strong></p>
-                                <p><strong>Reaction:</strong> {reactionResult.summary}</p>
-                                {reactionResult.moleculesBefore && (
-                                    <>
-                                        <p className="mt-3 text-sm text-gray-600">
-                                            {reactionResult.moleculesBefore.join(' + ')} <span aria-hidden="true">→</span> {reactionResult.moleculesAfter.join(' + ')}
-                                        </p>
-                                        <p className="mt-2"><strong>{reactionResult.bondType}</strong></p>
-                                        <p className="mt-1">{reactionResult.why}</p>
-                                    </>
-                                )}
+                    <div className="page-shell">
+                        <header className="intro">
+                            <h1>Why Chemistry?</h1>
+                            <p className="chapter-kicker">Chapter One: Simple Reaction</p>
+                            <p className="hero-line">Things change.<br /><span>Atoms don't vanish.</span></p>
+                            <p className="intro-copy">Choose two elements to explore a balanced reaction and why it happens.</p>
+                        </header>
+                        <div className="lesson-card">
+                            <p className="selection-label">Choose two elements</p>
+                            <div className="grid grid-cols-2 gap-4 mb-4">
+                                {ATOMS.map(atom => (
+                                    <button
+                                        key={atom.id}
+                                        onClick={() => handleAtomClick(atom.id)}
+                                        className={`atom-choice p-4 ${selectedAtoms.includes(atom.id) ? 'is-selected' : ''}`}
+                                    >
+                                        {atom.name} ({atom.id})
+                                    </button>
+                                ))}
                             </div>
-                        )}
-                        {selectedAtoms.length === 2 && (
-                            <button onClick={resetSelection} className="mt-4 px-4 py-2 bg-red-500 text-white rounded">
-                                Reset Selection
-                            </button>
-                        )}
+                            {reactionResult && (
+                                <div key={reactionResult.formula} className="reaction-flow reaction-result mt-4 p-4 border rounded">
+                                    <h2 className="font-semibold">What happens?</h2>
+                                    <p className="mt-2 text-lg"><strong>{reactionResult.formula}</strong></p>
+                                    <p><strong>Reaction:</strong> {reactionResult.summary}</p>
+                                    {reactionResult.moleculesBefore && (
+                                        <>
+                                            <p className="reaction-detail mt-3 text-sm">
+                                                {reactionResult.moleculesBefore.join(' + ')} <span aria-hidden="true">→</span> {reactionResult.moleculesAfter.join(' + ')}
+                                            </p>
+                                            <p className="mt-2"><strong>{reactionResult.bondType}</strong></p>
+                                            <p className="reaction-detail mt-1">{reactionResult.why}</p>
+                                        </>
+                                    )}
+                                </div>
+                            )}
+                            {selectedAtoms.length === 2 && (
+                                <button onClick={resetSelection} className="mt-4 px-4 py-2 bg-red-500 text-white rounded">
+                                    Reset Selection
+                                </button>
+                            )}
+                        </div>
                     </div>
                 );
             }
             ReactDOM.createRoot(document.getElementById('root')).render(<App />);
         </script>
     </body>
+</html>
