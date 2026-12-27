@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Why Chemistry?</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+        <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+        <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    </head>
+    <body class="bg-gray-100 p-8 font-sans">
+        <div id="root"></div>
+
+        <script type="text/babel">
+            const { useState } = React;
+
+            //basic atoms
+            const ATOMS = [{ id: 'H', name: 'Hydrogen' },
+                { id: 'O', name: 'Oxygen' },
+                { id: 'Na', name: 'Sodium' },
+                { id: 'Cl', name: 'Chlorine' },];
+            
+            const reactions = [
+                { id: 1, reactants: ['H', 'O'], products: ['H2O'], description: 'Hydrogen reacts with Oxygen to form Water.' },
+                { id: 2, reactants: ['Na', 'Cl'], products: ['NaCl'], description: 'Sodium reacts with Chlorine to form Salt.' },
+            ];
+
+            function lookupReaction(a, b) {
+                if (a === b) {
+                    return {
+                        formula: `${a} + ${b}`,
+                        summary: 'Same element selected—pick two different atoms to test a pairing.',
+                    };
+                }
+                return reactions[`${a}+${b}`] || reactions[`${b}+${a}`] || {
+                    formula: `${a} + ${b}`,
+                    summary: 'No reaction occurs between these two atoms.',
+                };
+
+            }
+
+        </script>
+    </body>
