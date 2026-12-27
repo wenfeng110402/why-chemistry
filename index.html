@@ -27,6 +27,18 @@
             .atom-choice.is-selected { border-color: #d3f36b; background: #314234; }
             .reaction-result { border-color: #50614c; background: #1d302b; color: #f4f3e9; }
             .reaction-detail { color: #aab6ad; }
+            .detail-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid #34463f; }
+            .detail-heading { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+            .condition-button, .challenge-option { border: 1px solid #50614c; border-radius: 9px; background: #172522; color: #e1e8dd; cursor: pointer; }
+            .condition-button[aria-pressed="true"], .challenge-option[aria-pressed="true"] { border-color: #d3f36b; background: #314234; color: #fff; }
+            .condition-button:focus-visible, .challenge-option:focus-visible { outline: 2px solid #d3f36b; outline-offset: 2px; }
+            .electron-card, .condition-detail, .challenge-card { border: 1px solid #34463f; border-radius: 10px; background: #1d302b; }
+            .electron-card { padding: 12px; }
+            .challenge-card { min-width: 0; width: 100%; padding: 16px; }
+            .challenge-card legend { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+            .challenge-option { width: 100%; min-width: 0; padding: 9px 12px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+            .challenge-option.is-correct { border-color: #a3e6a1; }
+            .challenge-option.is-incorrect { border-color: #ff986b; }
             @media (max-width: 520px) { .page-background { padding: 20px 14px; } }
         </style>
     </head>
@@ -49,8 +61,17 @@
                     moleculesBefore: ['2 hydrogen molecules (H₂)', '1 oxygen molecule (O₂)'],
                     moleculesAfter: ['2 water molecules (H₂O)'],
                     summary: 'Hydrogen and oxygen atoms rearrange to make water.',
-                    why: 'Each oxygen atom shares electrons with two hydrogen atoms, forming stable O–H covalent bonds. The atoms are rearranged—not created or destroyed.',
                     bondType: 'Covalent bonds · electrons are shared',
+                    explanation: 'Breaking the H–H and O=O bonds takes energy. Forming O–H bonds releases energy; overall, more energy is released than absorbed once the reaction gets started. That is why the reaction needs an initial spark even though it gives off heat.',
+                    electronHints: [
+                        { element: 'Hydrogen (H)', valence: '1 valence electron', detail: 'Each H shares one electron and counts the shared pair toward a stable 2-electron first shell (duet).' },
+                        { element: 'Oxygen (O)', valence: '6 valence electrons', detail: 'O shares one electron with each of two H atoms. Those two shared pairs make two O–H bonds; oxygen reaches an octet.' },
+                    ],
+                    conditions: [
+                        { label: 'Room temp', title: 'Little happens at first', detail: 'The overall reaction releases energy, but H₂ and O₂ need an initial energy input to get over the activation-energy barrier. At room temperature, a clean mixture usually reacts imperceptibly slowly until initiated.' },
+                        { label: 'Heat / spark', title: 'Initiates the reaction', detail: 'A spark supplies activation energy. Once started, forming O–H bonds releases heat and the reaction can become extremely rapid. Hydrogen–oxygen mixtures are hazardous and can explode.' },
+                        { label: 'Catalyst', title: 'A lower-energy pathway', detail: 'A suitable catalyst can speed the reaction by providing another pathway with a lower activation energy. It does not change the balanced equation; the exact catalyst matters.' },
+                    ],
                 },
                 {
                     reactants: ['Na', 'Cl'],
@@ -58,31 +79,68 @@
                     moleculesBefore: ['2 sodium atoms (Na)', '1 chlorine molecule (Cl₂)'],
                     moleculesAfter: ['2 sodium chloride units (NaCl)'],
                     summary: 'Sodium and chlorine form sodium chloride (table salt).',
-                    why: 'Each sodium atom transfers one outer electron to chlorine. The resulting Na⁺ and Cl⁻ ions have opposite charges and attract. Real salt forms a repeating crystal lattice.',
                     bondType: 'Ionic bonding · electrons are transferred',
+                    explanation: 'Electron transfer makes charged ions, not tiny neutral NaCl molecules in the salt crystal. Many Na⁺ and Cl⁻ ions repeat in a 3D lattice; the equation counts the simplest 1:1 ratio as formula units.',
+                    electronHints: [
+                        { element: 'Sodium (Na)', valence: '1 valence electron', detail: 'Each Na transfers its outer electron and becomes Na⁺.' },
+                        { element: 'Chlorine (Cl)', valence: '7 valence electrons', detail: 'Each Cl gains one electron and becomes Cl⁻, completing its outer shell in this simple model.' },
+                    ],
+                    conditions: [
+                        { label: 'Room temp', title: 'Can react on contact', detail: 'Sodium and chlorine can react vigorously even near room temperature once they contact. The reaction releases substantial heat; sodium metal and chlorine gas are dangerous and are not a home experiment.' },
+                        { label: 'Heat', title: 'Heat is not a product ingredient', detail: 'Heating can accelerate initiation, but it is not required by the balanced equation. Since the reaction releases heat, it can become vigorous once underway.' },
+                        { label: 'Catalyst', title: 'No catalyst is needed here', detail: 'This simple combination is explained by electron transfer and attraction between Na⁺ and Cl⁻. A generic catalyst is not required; real rates also depend on contact and surface conditions.' },
+                    ],
                 },
             ];
+
+            const unmodeledPairDetails = {
+                'H+Na': 'Sodium hydride (NaH) can form under suitable conditions.',
+                'Cl+H': 'Hydrogen chloride (HCl) can form from hydrogen and chlorine when the reaction is initiated, for example by light.',
+                'Na+O': 'Sodium can form sodium oxide or sodium peroxide; which product forms depends on conditions and proportions.',
+                'Cl+O': 'Chlorine oxides exist, but their formation needs specific conditions and is not predicted by these two element symbols alone.',
+            };
 
             function lookupReaction(a, b) {
                 if (a === b) {
                     return {
-                        reactants: [a, b],
-                        formula: `${a} + ${b}`,
-                        summary: 'Choose two different elements to explore a reaction in this chapter.',
+                        type: 'unmodeled',
+                        detail: 'This chapter compares two different elements. Same-element atoms can bond too—for example, hydrogen atoms form H₂—but that is a different reaction model.',
                     };
                 }
                 return reactions.find(reaction =>
                     reaction.reactants.includes(a) && reaction.reactants.includes(b)
                 ) || {
-                    reactants: [a, b],
-                    formula: `${a} + ${b}`,
-                    summary: 'This pair is not covered in Chapter One. Try hydrogen + oxygen or sodium + chlorine.',
+                    type: 'unmodeled',
+                    detail: `${unmodeledPairDetails[[a, b].sort().join('+')] || 'Other compounds may also be possible.'} So this is not necessarily an impossible reaction; this lesson just does not model its product. The formula, molecular form, proportions, and conditions all matter.`,
                 };
             }
+
+            const challenges = [
+                {
+                    question: 'You mix H₂ and O₂ in a clean container at room temperature. What is the best prediction?',
+                    options: ['Water forms instantly.', 'Usually no visible change until the reaction is initiated.', 'The atoms disappear.'],
+                    answer: 1,
+                    explanation: 'The reaction can release energy overall, but it still needs activation energy to get started. A room-temperature mixture usually does not react noticeably by itself.',
+                },
+                {
+                    question: 'Which equation conserves every hydrogen and oxygen atom when making water?',
+                    options: ['H₂ + O₂ → H₂O', '2H₂ + O₂ → 2H₂O', 'H₂ + O → H₂O'],
+                    answer: 1,
+                    explanation: 'Count both sides: 4 hydrogen atoms and 2 oxygen atoms. Atoms are rearranged in a reaction, not created or destroyed.',
+                },
+                {
+                    question: 'In the simple sodium–chlorine model, what happens to their valence electrons?',
+                    options: ['Sodium transfers 1 electron to chlorine.', 'Chlorine transfers all 7 outer electrons to sodium.', 'The atoms share one pair just like in H₂O.'],
+                    answer: 0,
+                    explanation: 'Na has 1 valence electron and Cl has 7. Transfer forms Na⁺ and Cl⁻; their opposite charges attract in the salt crystal.',
+                },
+            ];
 
             function App() {
                 const [selectedAtoms, setSelectedAtoms] = useState([]);
                 const [reactionResult, setReactionResult] = useState(null);
+                const [conditionIndex, setConditionIndex] = useState(0);
+                const [quizAnswers, setQuizAnswers] = useState({});
 
                 const handleAtomClick = (atomId) => {
                     if (selectedAtoms.length < 2 && !selectedAtoms.includes(atomId)) {
@@ -91,6 +149,7 @@
                         if (newSelection.length === 2) {
                             const result = lookupReaction(newSelection[0], newSelection[1]);
                             setReactionResult(result);
+                            setConditionIndex(0);
                         }
                     }
                 };
@@ -98,6 +157,7 @@
                 const resetSelection = () => {
                     setSelectedAtoms([]);
                     setReactionResult(null);
+                    setConditionIndex(0);
                 };
 
                 return (
@@ -122,17 +182,57 @@
                                 ))}
                             </div>
                             {reactionResult && (
-                                <div key={reactionResult.formula} className="reaction-flow reaction-result mt-4 p-4 border rounded">
-                                    <h2 className="font-semibold">What happens?</h2>
-                                    <p className="mt-2 text-lg"><strong>{reactionResult.formula}</strong></p>
-                                    <p><strong>Reaction:</strong> {reactionResult.summary}</p>
-                                    {reactionResult.moleculesBefore && (
+                                <div key={reactionResult.formula || reactionResult.detail} className="reaction-flow reaction-result mt-4 p-4 border rounded">
+                                    {reactionResult.type === 'unmodeled' ? (
                                         <>
+                                            <h2 className="font-semibold">Why isn’t this a simple match?</h2>
+                                            <p className="mt-2">{reactionResult.detail}</p>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <h2 className="font-semibold">What happens?</h2>
+                                            <p className="mt-2 text-lg"><strong>{reactionResult.formula}</strong></p>
+                                            <p><strong>Reaction:</strong> {reactionResult.summary}</p>
                                             <p className="reaction-detail mt-3 text-sm">
                                                 {reactionResult.moleculesBefore.join(' + ')} <span aria-hidden="true">→</span> {reactionResult.moleculesAfter.join(' + ')}
                                             </p>
                                             <p className="mt-2"><strong>{reactionResult.bondType}</strong></p>
-                                            <p className="reaction-detail mt-1">{reactionResult.why}</p>
+                                            <p className="reaction-detail mt-1">{reactionResult.explanation}</p>
+
+                                            <section className="detail-section" aria-labelledby="electron-heading">
+                                                <h3 className="detail-heading" id="electron-heading">Valence electrons: the outer-shell clues</h3>
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                    {reactionResult.electronHints.map(hint => (
+                                                        <div className="electron-card" key={hint.element}>
+                                                            <p className="font-semibold">{hint.element}</p>
+                                                            <p className="mt-1 text-sm">{hint.valence}</p>
+                                                            <p className="reaction-detail mt-1 text-sm">{hint.detail}</p>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                                <p className="reaction-detail mt-2 text-xs">This is a beginner Lewis-shell model. It helps track bonding electrons, but it is not a full picture of electron behavior.</p>
+                                            </section>
+
+                                            <section className="detail-section" aria-labelledby="conditions-heading">
+                                                <h3 className="detail-heading" id="conditions-heading">What do the conditions change?</h3>
+                                                <div className="flex flex-wrap gap-2" role="group" aria-label="Reaction conditions">
+                                                    {reactionResult.conditions.map((condition, index) => (
+                                                        <button
+                                                            className="condition-button px-3 py-2 text-sm"
+                                                            type="button"
+                                                            key={condition.label}
+                                                            aria-pressed={conditionIndex === index}
+                                                            onClick={() => setConditionIndex(index)}
+                                                        >
+                                                            {condition.label}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                                <div className="condition-detail mt-3 p-3" aria-live="polite">
+                                                    <p className="font-semibold">{reactionResult.conditions[conditionIndex].title}</p>
+                                                    <p className="reaction-detail mt-1 text-sm">{reactionResult.conditions[conditionIndex].detail}</p>
+                                                </div>
+                                            </section>
                                         </>
                                     )}
                                 </div>
@@ -143,6 +243,40 @@
                                 </button>
                             )}
                         </div>
+                        <section className="mt-8" aria-labelledby="challenge-heading">
+                            <p className="chapter-kicker">Quick Check</p>
+                            <h2 className="text-2xl font-bold" id="challenge-heading">Predict before you peek</h2>
+                            <p className="intro-copy mb-4">Three quick challenges about energy, balancing, and electrons.</p>
+                            <div className="grid gap-4">
+                                {challenges.map((challenge, questionIndex) => {
+                                    const selectedAnswer = quizAnswers[questionIndex];
+                                    const answeredCorrectly = selectedAnswer === challenge.answer;
+                                    return (
+                                        <fieldset className="challenge-card" key={challenge.question}>
+                                            <legend className="mb-3 font-semibold">{questionIndex + 1}. {challenge.question}</legend>
+                                            <div className="grid gap-2">
+                                                {challenge.options.map((option, optionIndex) => (
+                                                    <button
+                                                        className={`challenge-option ${selectedAnswer === optionIndex ? (answeredCorrectly ? 'is-correct' : 'is-incorrect') : ''}`}
+                                                        type="button"
+                                                        key={option}
+                                                        aria-pressed={selectedAnswer === optionIndex}
+                                                        onClick={() => setQuizAnswers(previous => ({ ...previous, [questionIndex]: optionIndex }))}
+                                                    >
+                                                        {option}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            {selectedAnswer !== undefined && (
+                                                <p className="reaction-detail mt-3 text-sm" role="status" aria-live="polite">
+                                                    <strong>{answeredCorrectly ? 'Correct.' : 'Not quite.'}</strong> {challenge.explanation}
+                                                </p>
+                                            )}
+                                        </fieldset>
+                                    );
+                                })}
+                            </div>
+                        </section>
                     </div>
                 );
             }
