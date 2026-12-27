@@ -40,5 +40,56 @@
 
             }
 
+            function App() {
+                const [selectedAtoms, setSelectedAtoms] = useState([]);
+                const [reactionResult, setReactionResult] = useState(null);
+
+                const handleAtomClick = (atomId) => {
+                    if (selectedAtoms.length < 2 && !selectedAtoms.includes(atomId)) {
+                        const newSelection = [...selectedAtoms, atomId];
+                        setSelectedAtoms(newSelection);
+                        if (newSelection.length === 2) {
+                            const result = lookupReaction(newSelection[0], newSelection[1]);
+                            setReactionResult(result);
+                        }
+                    }
+                };
+
+                const resetSelection = () => {
+                    setSelectedAtoms([]);
+                    setReactionResult(null);
+                };
+
+                return (
+                    <div className="max-w-3xl mx-auto bg-white p-6 rounded shadow">
+                        <h1 className="text-2xl font-bold mb-4">Why Chemistry?</h1>
+                        <p className="mb-4">Select two atoms to see if they react!</p>
+                        <div className="grid grid-cols-2 gap-4 mb-4">
+                            {ATOMS.map(atom => (
+                                <button
+                                    key={atom.id}
+                                    onClick={() => handleAtomClick(atom.id)}
+                                    className={`p-4 border rounded ${selectedAtoms.includes(atom.id) ? 'bg-blue-200' : 'bg-gray-100'}`}
+                                >
+                                    {atom.name} ({atom.id})
+                                </button>
+                            ))}
+                        </div>
+                        {reactionResult && (
+                            <div className="mt-4 p-4 border rounded bg-gray-50">
+                                <h2 className="font-semibold">Reaction Result:</h2>
+                                <p><strong>Formula:</strong> {reactionResult.formula}</p>
+                                <p><strong>Summary:</strong> {reactionResult.summary}</p>
+                            </div>
+                        )}
+                        {selectedAtoms.length === 2 && (
+                            <button onClick={resetSelection} className="mt-4 px-4 py-2 bg-red-500 text-white rounded">
+                                Reset Selection
+                            </button>
+                        )}
+                    </div>
+                );
+            }
+            ReactDOM.createRoot(document.getElementById('root')).render(<App />);
         </script>
     </body>
